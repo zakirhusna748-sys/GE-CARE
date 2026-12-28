@@ -1,0 +1,7 @@
+[
+  "backend/tests/test_document_processing.py::test_certificate_overlays_page_one_and_preserves_original_second_page",
+  "backend/tests/test_document_processing.py::test_extraction_handles_ocr_label_noise_and_side_by_side_model_serial_values",
+  "backend/tests/test_document_processing.py::test_extraction_uses_labeled_invoice_values_without_guessing",
+  "backend/tests/test_document_processing.py::test_original_template_is_valid_and_invoice_source_is_not_a_template",
+  "backend/tests/test_document_processing.py::test_two_customer_certificates_remain_separate_in_zip"
+]

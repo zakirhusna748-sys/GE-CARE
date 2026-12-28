@@ -1,0 +1,4 @@
+{
+  "backend/tests/test_document_processing.py::test_extraction_handles_ocr_label_noise_and_side_by_side_model_serial_values": true,
+  "backend/tests/test_document_processing.py": true
+}
