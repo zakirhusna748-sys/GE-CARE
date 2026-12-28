@@ -1,0 +1,62 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gecare
+      POSTGRES_USER: gecare
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gecare -d gecare"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    environment:
+      GECARE_SECRET_KEY: ${GECARE_SECRET_KEY:?Set GECARE_SECRET_KEY in .env}
+      GECARE_ADMIN_USERNAME: ${GECARE_ADMIN_USERNAME:-admin}
+      GECARE_ADMIN_PASSWORD: ${GECARE_ADMIN_PASSWORD:?Set GECARE_ADMIN_PASSWORD in .env}
+      GECARE_STORAGE_DIR: /data
+      GECARE_DATABASE_URL: postgresql+psycopg://gecare:${POSTGRES_PASSWORD}@db:5432/gecare
+      GECARE_TOKEN_HOURS: ${GECARE_TOKEN_HOURS:-8}
+      GECARE_CORS_ORIGINS: https://${SITE_DOMAIN:?Set SITE_DOMAIN in .env}
+      GECARE_TESSERACT_CMD: /usr/bin/tesseract
+    volumes:
+      - app_data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+      - frontend
+
+volumes:
+  postgres_data:
+  app_data:
+  caddy_data:
+  caddy_config:
