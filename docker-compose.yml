@@ -25,7 +25,7 @@ services:
       GECARE_STORAGE_DIR: /data
       GECARE_DATABASE_URL: postgresql+psycopg://gecare:${POSTGRES_PASSWORD}@db:5432/gecare
       GECARE_TOKEN_HOURS: ${GECARE_TOKEN_HOURS:-8}
-      GECARE_CORS_ORIGINS: https://${SITE_DOMAIN:?Set SITE_DOMAIN in .env}
+      GECARE_CORS_ORIGINS: ${GECARE_CORS_ORIGINS:?Set GECARE_CORS_ORIGINS in .env}
       GECARE_TESSERACT_CMD: /usr/bin/tesseract
     volumes:
       - app_data:/data
